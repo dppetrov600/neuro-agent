@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.env
+.streamlit/secrets.toml
+coverage.xml
+htmlcov/
+backend_output/
+frontend_output/
+*.log
+models/*.gguf
+models/**/*.gguf
+.DS_Store
