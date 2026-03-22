@@ -13,4 +13,5 @@ frontend_output/
 *.log
 models/*.gguf
 models/**/*.gguf
+models/.cache/
 .DS_Store

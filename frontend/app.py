@@ -58,7 +58,7 @@ def load_models() -> Dict[str, Any]:
 
 
 st.title("Neuro Agent")
-st.caption("Локальный AI-агент для генерации текста по параметрам через FastAPI + llama.cpp")
+st.caption("Локальный ИИ-агент для генерации текста по параметрам через FastAPI и llama.cpp")
 
 left, right = st.columns([1.2, 2.0], gap="large")
 
@@ -67,10 +67,10 @@ with left:
     st.subheader("Статус системы")
     try:
         health = load_health()
-        status_text = "Готов" if health["runtime_ready"] else "Runtime не готов"
-        st.metric("Backend / runtime", status_text, health["runtime_provider"])
+        status_text = "Готов к генерации" if health["runtime_ready"] else "Рантайм недоступен"
+        st.metric("Состояние backend и рантайма", status_text, health["runtime_provider"])
         st.write(f"Активный профиль: `{health['active_model_profile']}`")
-        st.write(f"URL runtime: `{health['runtime_url']}`")
+        st.write(f"Адрес рантайма: `{health['runtime_url']}`")
         if health.get("warnings"):
             for warning in health["warnings"]:
                 st.warning(warning)
@@ -93,23 +93,32 @@ with left:
 
     with st.form("generation_form"):
         topic = st.text_input("Тема", value="Разработка локального ИИ-агента для генерации текста")
-        genre = st.selectbox("Жанр / тип текста", ["статья", "эссе", "пост для блога", "официальное письмо", "маркетинговое описание"])
-        prompt_template = st.selectbox("Шаблон prompt", ["neutral", "academic", "marketing", "official", "creative"], index=1)
+        genre = st.text_input("Жанр / тип текста", value="статья")
+        prompt_template = st.text_input(
+            "Шаблон промпта",
+            value="academic",
+            help="Можно указать стандартный шаблон вроде academic или написать собственную установку свободным текстом.",
+        )
         style = st.text_input("Стиль", value="структурированный и понятный")
         tone = st.text_input("Тон", value="деловой")
         audience = st.text_input("Целевая аудитория", value="студенты и преподаватели")
         language = st.selectbox("Язык", ["ru", "en", "de"], index=0)
-        length = st.selectbox("Объем", ["short", "medium", "long", "1200-1500 слов"], index=1)
+        length = st.text_input("Объем", value="medium")
         keywords = st.text_area("Ключевые слова", value="локальный ИИ, генерация текста, llama.cpp, FastAPI, Streamlit")
         constraints = st.text_area("Дополнительные ограничения", value="Не использовать разговорный стиль\nСохранять логичную структуру")
-        output_format = st.selectbox("Формат ответа", ["plain", "markdown"], index=0)
+        output_format = st.selectbox(
+            "Формат ответа",
+            ["plain", "markdown"],
+            index=0,
+            format_func=lambda value: "Обычный текст" if value == "plain" else "Markdown",
+        )
         catalog_default = models_payload.get("default_model_profile", DEFAULT_MODEL_PROFILE)
         available_profiles = list(profile_options) or [catalog_default]
         default_index = available_profiles.index(catalog_default) if catalog_default in available_profiles else 0
         model_profile = st.selectbox("Профиль модели", available_profiles, index=default_index)
-        temperature = st.slider("Temperature", min_value=0.0, max_value=1.5, value=0.7, step=0.1)
-        top_p = st.slider("Top-p", min_value=0.1, max_value=1.0, value=0.9, step=0.05)
-        max_tokens = st.slider("Max tokens", min_value=128, max_value=1024, value=512, step=64)
+        temperature = st.slider("Температура генерации", min_value=0.0, max_value=1.5, value=0.7, step=0.1)
+        top_p = st.slider("Параметр top-p", min_value=0.1, max_value=1.0, value=0.9, step=0.05)
+        max_tokens = st.slider("Максимум токенов", min_value=128, max_value=1024, value=512, step=64)
         submitted = st.form_submit_button("Сгенерировать текст", use_container_width=True)
     st.markdown('</div>', unsafe_allow_html=True)
 
@@ -155,11 +164,11 @@ with right:
                     mime="text/plain",
                     use_container_width=True,
                 )
-                st.caption("Поле результата отображается через code block со встроенной кнопкой копирования Streamlit.")
+                st.caption("Результат показан в блоке кода Streamlit со встроенной кнопкой копирования.")
                 st.markdown('</div>', unsafe_allow_html=True)
             with prompt_box:
                 st.markdown('<div class="card">', unsafe_allow_html=True)
-                st.subheader("Итоговый prompt")
+                st.subheader("Итоговый промпт")
                 st.code(result["final_prompt"], language="text")
                 st.markdown("**Параметры генерации**")
                 st.json(result["generation_params"], expanded=False)
@@ -176,12 +185,12 @@ with right:
     else:
         st.markdown('<div class="card">', unsafe_allow_html=True)
         st.subheader("Как использовать")
-        st.write("1. Убедитесь, что backend запущен и видит runtime.")
-        st.write("2. Выберите профиль модели. Для llama.cpp смена профиля требует перезапуска runtime.")
+        st.write("1. Убедитесь, что backend запущен и видит рантайм.")
+        st.write("2. Выберите профиль модели. Для llama.cpp смена профиля требует перезапуска рантайма.")
         st.write("3. Заполните параметры и отправьте запрос.")
         if models_payload.get("items"):
             st.markdown("**Доступные профили**")
             for item in models_payload["items"]:
-                badge = "active" if item["is_active"] else "available"
+                badge = "активный" if item["is_active"] else "доступен"
                 st.write(f"- `{item['profile']}` [{badge}] - {item['description']}")
         st.markdown('</div>', unsafe_allow_html=True)

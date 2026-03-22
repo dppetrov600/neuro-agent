@@ -4,15 +4,6 @@ from typing import Any, Dict, List, Optional
 
 from pydantic import BaseModel, Field, field_validator
 
-
-class PromptTemplate(str, Enum):
-    neutral = "neutral"
-    academic = "academic"
-    marketing = "marketing"
-    official = "official"
-    creative = "creative"
-
-
 class OutputFormat(str, Enum):
     plain = "plain"
     markdown = "markdown"
@@ -28,7 +19,7 @@ class GenerationRequest(BaseModel):
     length: str = Field(default="medium", max_length=100)
     keywords: List[str] = Field(default_factory=list)
     constraints: List[str] = Field(default_factory=list)
-    prompt_template: PromptTemplate = Field(default=PromptTemplate.neutral)
+    prompt_template: str = Field(default="neutral", min_length=2, max_length=300)
     output_format: OutputFormat = Field(default=OutputFormat.plain)
     model_profile: Optional[str] = Field(default=None)
     max_tokens: Optional[int] = Field(default=None, ge=64, le=2048)
@@ -43,6 +34,13 @@ class GenerationRequest(BaseModel):
         if isinstance(value, str):
             return [item.strip() for item in re.split(r"[\n,]", value) if item.strip()]
         return [str(item).strip() for item in value if str(item).strip()]
+
+    @field_validator("prompt_template", "genre", "style", "tone", "audience", "language", "length", mode="before")
+    @classmethod
+    def normalize_text(cls, value: Any) -> str:
+        if value is None:
+            return ""
+        return str(value).strip()
 
 
 class GenerationResponse(BaseModel):

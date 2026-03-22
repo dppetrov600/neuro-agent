@@ -1,10 +1,8 @@
 # INSTALL_AND_RUN
 
-Документ описывает практическую установку проекта на локальной машине без облачных API и без обязательного GPU.
+Практическая инструкция по локальному запуску проекта без облачных API и без обязательного GPU.
 
-## 1. Установка Python-зависимостей
-
-Рекомендуется использовать только локальное виртуальное окружение `.venv`.
+## 1. Подготовка Python-окружения
 
 ```bash
 cd /home/denis/neuro-agent
@@ -21,77 +19,9 @@ python -V
 pytest
 ```
 
-`pytest` должен проходить даже без запущенного runtime, потому что smoke tests используют мокнутый клиент.
+Тесты должны проходить даже без реально поднятого model runtime.
 
-## 2. Установка и запуск `llama.cpp server`
-
-Основной runtime проекта - `llama.cpp`.
-
-### Вариант A: уже установленный `llama-server`
-
-Если бинарник уже есть в системе, убедитесь, что команда доступна:
-
-```bash
-llama-server --help
-```
-
-### Вариант B: сборка из исходников
-
-Общая последовательность обычно выглядит так:
-
-```bash
-git clone https://github.com/ggml-org/llama.cpp.git
-cd llama.cpp
-cmake -B build
-cmake --build build -j
-```
-
-После сборки бинарник `llama-server` обычно лежит в `build/bin/`.
-
-Важно: проект не требует CUDA-сборки. CPU-only режим допустим и является основным сценарием.
-
-## 3. Как скачать GGUF-модель
-
-Крупные модели не хранятся в этом репозитории. Пользователь скачивает GGUF отдельно.
-
-Рекомендуемый подход:
-
-- создать каталог `models/` внутри проекта;
-- положить туда GGUF-файл;
-- запускать `llama-server` с параметром `-m путь_к_модели.gguf`.
-
-Пример структуры:
-
-```text
-models/
-├── Qwen3-4B-Instruct-Q4_K_M.gguf
-└── Qwen2.5-3B-Instruct-Q4_K_M.gguf
-```
-
-## 4. Рекомендованные модели для 8 ГБ RAM
-
-Основной профиль:
-
-- `Qwen3-4B-Instruct GGUF Q4_K_M`
-- профиль в коде: `qwen3-4b-q4km`
-- причина выбора: хороший баланс качества и потребления памяти
-
-Запасной low-memory профиль:
-
-- `Qwen2.5-3B-Instruct GGUF Q4_K_M`
-- профиль в коде: `qwen2.5-3b-q4km`
-- причина выбора: более предсказуемый запуск на слабой машине
-
-Допустимые альтернативы:
-
-- `qwen3-4b-q5km`
-- `qwen2.5-3b-q5km`
-
-Но для 8 ГБ RAM основным рабочим сценарием остаются Q4_K_M-профили.
-
-## 5. Как заполнить `.env`
-
-Скопируйте шаблон:
+## 2. Подготовка `.env`
 
 ```bash
 cp .env.example .env
@@ -100,6 +30,10 @@ cp .env.example .env
 Минимально важные переменные:
 
 ```env
+BACKEND_HOST=127.0.0.1
+BACKEND_PORT=8000
+FRONTEND_HOST=127.0.0.1
+FRONTEND_PORT=8501
 RUNTIME_PROVIDER=llama_cpp
 LLAMA_CPP_BASE_URL=http://127.0.0.1:8080
 DEFAULT_MODEL_PROFILE=qwen3-4b-q4km
@@ -108,20 +42,87 @@ DEFAULT_MAX_TOKENS=512
 DEFAULT_N_CTX=2048
 ```
 
-Пояснение:
+## 3. Установка `llama.cpp`
 
-- `DEFAULT_MODEL_PROFILE` - профиль, который UI и backend предлагают по умолчанию;
-- `ACTIVE_MODEL_PROFILE` - профиль, реально загруженный в текущий `llama.cpp server`;
-- если эти значения расходятся, backend честно вернёт ошибку и попросит перезапустить runtime.
+Если `llama-server` уже доступен в системе, этот шаг можно пропустить.
+
+Сборка из исходников:
+
+```bash
+git clone https://github.com/ggml-org/llama.cpp.git
+cd llama.cpp
+cmake -B build
+cmake --build build -j
+```
+
+После сборки бинарник обычно находится по пути:
+
+```text
+llama.cpp/build/bin/llama-server
+```
+
+## 4. Подключение модели
+
+Проект не хранит модели в git. GGUF-файл нужно скачать отдельно и положить в каталог `models/`.
+
+```bash
+mkdir -p /home/denis/neuro-agent/models
+```
+
+Пример локального файла, с которым можно запустить проект:
+
+```text
+models/qwen3-4b-q4_k_m.gguf
+```
+
+Поддерживаемые профили в каталоге backend:
+
+- `qwen3-4b-q4km`
+- `qwen3-4b-q5km`
+- `qwen2.5-3b-q4km`
+- `qwen2.5-3b-q5km`
+
+Важно: каталог профилей и фактически загруженный GGUF-файл должны быть согласованы на уровне `.env`, если ты используешь выбор профиля в UI.
+
+## 5. Запуск `llama.cpp server`
+
+Пример CPU-first запуска:
+
+```bash
+llama-server \
+  -m models/qwen3-4b-q4_k_m.gguf \
+  --host 127.0.0.1 \
+  --port 8080 \
+  -c 2048 \
+  -ngl 0
+```
+
+Если бинарник не в `PATH`, используй абсолютный путь:
+
+```bash
+/home/denis/llama.cpp/build/bin/llama-server \
+  -m /home/denis/neuro-agent/models/qwen3-4b-q4_k_m.gguf \
+  --host 127.0.0.1 \
+  --port 8080 \
+  -c 2048 \
+  -ngl 0
+```
+
+Проверка health:
+
+```bash
+curl http://127.0.0.1:8080/health
+```
 
 ## 6. Запуск backend
 
 ```bash
+cd /home/denis/neuro-agent
 source .venv/bin/activate
 bash scripts/start_backend.sh
 ```
 
-После запуска backend будет доступен на:
+Backend:
 
 ```text
 http://127.0.0.1:8000
@@ -136,11 +137,12 @@ http://127.0.0.1:8000/docs
 ## 7. Запуск frontend
 
 ```bash
+cd /home/denis/neuro-agent
 source .venv/bin/activate
 bash scripts/start_frontend.sh
 ```
 
-После запуска UI будет доступен на:
+UI:
 
 ```text
 http://127.0.0.1:8501
@@ -149,19 +151,14 @@ http://127.0.0.1:8501
 ## 8. Совместный запуск
 
 ```bash
+cd /home/denis/neuro-agent
 bash scripts/check_env.sh
 bash scripts/start_all.sh
 ```
 
-`start_all.sh` запускает backend и frontend, но не поднимает `llama.cpp` автоматически. Это сделано намеренно: runtime должен запускаться явно и прозрачно для демонстрации ВКР.
+`start_all.sh` запускает backend и frontend, но ожидает, что `llama.cpp` уже поднят вручную.
 
-## 9. Проверка работоспособности
-
-### Проверка runtime
-
-```bash
-curl http://127.0.0.1:8080/health
-```
+## 9. Быстрая проверка системы
 
 ### Проверка backend
 
@@ -183,125 +180,84 @@ curl -X POST http://127.0.0.1:8000/generate \
   -d @examples/example_request.json
 ```
 
-## 10. Что делать, если возникают проблемы
+## 10. Практический сценарий использования
 
-### Модель не найдена
+1. Запусти `llama.cpp server`.
+2. Запусти backend.
+3. Запусти frontend.
+4. Открой UI по адресу `http://127.0.0.1:8501`.
+5. Заполни поля генерации и отправь запрос.
+6. Проверь результат, итоговый промпт и метаданные.
 
-Признаки:
+## 11. Что делать, если возникают проблемы
 
-- `llama-server` не стартует;
-- backend отвечает, что runtime недоступен;
-- в терминале runtime есть ошибка чтения файла модели.
+### `llama-server: command not found`
 
-Что делать:
+Решение:
 
-- проверить путь в аргументе `-m`;
-- убедиться, что файл действительно скачан и читается;
-- использовать абсолютный путь, если есть сомнения;
-- проверить права доступа к файлу.
+- проверить, где лежит бинарник;
+- запускать его по абсолютному пути;
+- при необходимости собрать `llama.cpp` вручную.
+
+### `failed to open GGUF file`
+
+Решение:
+
+- проверить путь в `-m`;
+- убедиться, что файл реально скачан;
+- проверить права доступа.
 
 ### `llama.cpp server` не отвечает
 
 Признаки:
 
-- `GET /health` backend возвращает `runtime_ready=false`;
-- UI показывает деградированный статус;
-- `curl http://127.0.0.1:8080/health` не отвечает.
+- `scripts/check_env.sh` выводит warning;
+- `GET /health` показывает `runtime_ready=false`.
 
-Что делать:
+Решение:
 
-- убедиться, что `llama-server` запущен;
-- проверить `LLAMA_CPP_BASE_URL` в `.env`;
-- проверить, не занят ли порт другим процессом.
+- проверить адрес из `LLAMA_CPP_BASE_URL`;
+- убедиться, что `llama-server` уже запущен;
+- проверить, свободен ли порт `8080`.
 
 ### Не хватает памяти
 
-Что делать в порядке приоритета:
+Действия по приоритету:
 
-1. Уменьшить `DEFAULT_N_CTX` до `1024` или `1536`.
-2. Уменьшить `DEFAULT_MAX_TOKENS` до `256` или `384`.
-3. Использовать `Qwen2.5-3B-Instruct Q4_K_M`.
-4. Закрыть лишние приложения, потребляющие RAM.
+1. Уменьшить `DEFAULT_N_CTX`.
+2. Уменьшить `DEFAULT_MAX_TOKENS`.
+3. Использовать low-memory профиль `qwen2.5-3b-q4km`.
+4. Сократить длину запроса и ответа.
 
-### Генерация слишком медленная
+### UI запускается, но генерация выглядит нестабильно
 
-Что делать:
+Проверь:
 
-- снизить `max_tokens`;
-- уменьшить `n_ctx`;
-- перейти на low-memory профиль `qwen2.5-3b-q4km`;
-- не использовать слишком длинные промпты без необходимости.
+- какая именно GGUF-модель загружена в `llama.cpp`;
+- соответствует ли она профилю из `.env`;
+- не используются ли слишком конфликтующие ограничения в запросе.
 
-## 11. Отдельный раздел: запуск с `Qwen3-4B-Instruct Q4_K_M`
-
-Это основной режим проекта.
-
-Пример запуска:
+## 12. Текущий рабочий набор команд
 
 ```bash
-llama-server \
-  -m models/Qwen3-4B-Instruct-Q4_K_M.gguf \
-  --host 127.0.0.1 \
-  --port 8080 \
-  -c 2048 \
-  -ngl 0
+cd /home/denis/neuro-agent
+source .venv/bin/activate
+bash scripts/check_env.sh
+/home/denis/llama.cpp/build/bin/llama-server -m /home/denis/neuro-agent/models/qwen3-4b-q4_k_m.gguf --host 127.0.0.1 --port 8080 -c 2048 -ngl 0
 ```
 
-Рекомендуемый `.env`:
-
-```env
-RUNTIME_PROVIDER=llama_cpp
-LLAMA_CPP_BASE_URL=http://127.0.0.1:8080
-DEFAULT_MODEL_PROFILE=qwen3-4b-q4km
-ACTIVE_MODEL_PROFILE=qwen3-4b-q4km
-DEFAULT_MAX_TOKENS=512
-DEFAULT_N_CTX=2048
-```
-
-## 12. Отдельный раздел: запуск с `Qwen2.5-3B-Instruct Q4_K_M`
-
-Это запасной low-memory режим.
-
-Пример запуска:
+В другом терминале:
 
 ```bash
-llama-server \
-  -m models/Qwen2.5-3B-Instruct-Q4_K_M.gguf \
-  --host 127.0.0.1 \
-  --port 8080 \
-  -c 1536 \
-  -ngl 0
+cd /home/denis/neuro-agent
+source .venv/bin/activate
+bash scripts/start_backend.sh
 ```
 
-Рекомендуемый `.env`:
+В третьем терминале:
 
-```env
-RUNTIME_PROVIDER=llama_cpp
-LLAMA_CPP_BASE_URL=http://127.0.0.1:8080
-DEFAULT_MODEL_PROFILE=qwen2.5-3b-q4km
-ACTIVE_MODEL_PROFILE=qwen2.5-3b-q4km
-DEFAULT_MAX_TOKENS=384
-DEFAULT_N_CTX=1536
+```bash
+cd /home/denis/neuro-agent
+source .venv/bin/activate
+bash scripts/start_frontend.sh
 ```
-
-## 13. Ollama fallback
-
-`Ollama` поддерживается только как опциональный fallback.
-
-Когда это может быть полезно:
-
-- если пользователю проще поднимать Ollama, чем отдельный `llama.cpp server`;
-- если нужен быстрый резервный режим для демонстрации.
-
-Но основной сценарий проекта и основная документация ориентированы на `llama.cpp`.
-
-Пример `.env` для fallback:
-
-```env
-RUNTIME_PROVIDER=ollama
-OLLAMA_BASE_URL=http://127.0.0.1:11434
-DEFAULT_MODEL_PROFILE=qwen2.5-3b-q4km
-ACTIVE_MODEL_PROFILE=qwen2.5-3b-q4km
-```
-
-Важно: использование Ollama не отменяет архитектурного приоритета `llama.cpp`.

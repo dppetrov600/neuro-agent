@@ -88,6 +88,7 @@ class GenerationService:
 
         generation_params = self._resolve_generation_params(profile, request)
         final_prompt = self.prompt_builder.build(request)
+        generation_params["messages"] = self.prompt_builder.build_messages(request)
         runtime_result = await self.runtime_client.generate(final_prompt, profile, generation_params)
 
         return GenerationResponse(
