@@ -15,7 +15,7 @@
 ## Возможности системы
 
 - backend на `FastAPI` с endpoint'ами `GET /health`, `GET /models`, `POST /generate`, `POST /generate_file`
-- frontend на `Streamlit` с формой генерации и статусом рантайма
+- frontend на `Streamlit` с формой генерации и статусом
 - отдельный модуль prompt engineering
 - встроенный каталог профилей моделей
 - работа через `llama.cpp` как основной runtime
@@ -44,8 +44,6 @@ Streamlit UI -> FastAPI backend -> llama.cpp server -> FastAPI backend -> Stream
 
 Backend валидирует входные параметры, собирает промпт, вызывает рантайм и возвращает результат в UI или внешнему API-клиенту.
 
-Подробнее архитектура описана в [ARCHITECTURE.md](/home/denis/neuro-agent/ARCHITECTURE.md).
-
 ## Структура репозитория
 
 ```text
@@ -65,8 +63,6 @@ Backend валидирует входные параметры, собирает
 ├── .env.example
 └── requirements.txt
 ```
-
-Подробное описание назначения файлов находится в [PROJECT_STRUCTURE.md](/home/denis/neuro-agent/PROJECT_STRUCTURE.md).
 
 ## Системные требования
 
@@ -125,7 +121,7 @@ cmake --build build -j
 Проектовые профили в коде ориентированы на CPU-friendly Instruct-варианты:
 
 - `qwen3-4b-q4km` - основной профиль
-- `qwen2.5-3b-q4km` - low-memory fallback
+- `qwen2.5-3b-q4km` - low-memory вариант
 
 При этом текущий runtime запускается не из каталога профилей backend, а из реального GGUF-файла, который укажет пользователь в команде `llama-server`.
 
@@ -140,7 +136,7 @@ llama-server \
   -ngl 0
 ```
 
-Если используешь другую модель, backend-код переписывать не нужно. Достаточно:
+Если используешь другую модель достаточно:
 
 - запустить `llama-server` с нужным файлом;
 - при необходимости обновить `ACTIVE_MODEL_PROFILE` в `.env`, если хочешь сохранить согласованность каталога профилей.
@@ -184,7 +180,7 @@ bash scripts/check_env.sh
 bash scripts/start_all.sh
 ```
 
-Важно: `start_all.sh` не поднимает `llama.cpp` автоматически. Рантайм должен быть запущен отдельно и прозрачно для пользователя.
+Важно: `start_all.sh` не поднимает `llama.cpp` автоматически. Модель должна быть запущена отдельно.
 
 ## Как пользоваться интерфейсом
 
@@ -237,10 +233,8 @@ curl -X POST http://127.0.0.1:8000/generate_file \
 
 ## Примеры сценариев использования
 
-- генерация академического текста для ВКР;
 - создание официального письма;
 - генерация креативного текста по свободному шаблону промпта;
-- запуск low-memory сценария на более слабой машине;
 - тестирование prompt engineering через API без UI.
 
 Готовые JSON-примеры находятся в каталоге `examples/`.
@@ -309,4 +303,4 @@ curl http://127.0.0.1:8080/health
 - усилить smoke tests для сценариев ошибок;
 - добавить отдельный документ с рекомендованными промпт-пресетами.
 
-Практический сценарий запуска подробно описан в [INSTALL_AND_RUN.md](/home/denis/neuro-agent/INSTALL_AND_RUN.md), а обзор репозитория находится в [REPOSITORY_REVIEW.md](/home/denis/neuro-agent/REPOSITORY_REVIEW.md).
+Практический сценарий запуска подробно описан в [INSTALL_AND_RUN.md](~/neuro-agent/INSTALL_AND_RUN.md)

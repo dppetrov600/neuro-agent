@@ -5,7 +5,7 @@
 ## 1. Подготовка Python-окружения
 
 ```bash
-cd /home/denis/neuro-agent
+cd /~/neuro-agent
 python3 -m venv .venv
 source .venv/bin/activate
 pip install --upgrade pip
@@ -66,7 +66,7 @@ llama.cpp/build/bin/llama-server
 Проект не хранит модели в git. GGUF-файл нужно скачать отдельно и положить в каталог `models/`.
 
 ```bash
-mkdir -p /home/denis/neuro-agent/models
+mkdir -p /~/neuro-agent/models
 ```
 
 Пример локального файла, с которым можно запустить проект:
@@ -100,8 +100,8 @@ llama-server \
 Если бинарник не в `PATH`, используй абсолютный путь:
 
 ```bash
-/home/denis/llama.cpp/build/bin/llama-server \
-  -m /home/denis/neuro-agent/models/qwen3-4b-q4_k_m.gguf \
+/~/llama.cpp/build/bin/llama-server \
+  -m /~/neuro-agent/models/qwen3-4b-q4_k_m.gguf \
   --host 127.0.0.1 \
   --port 8080 \
   -c 2048 \
@@ -117,7 +117,7 @@ curl http://127.0.0.1:8080/health
 ## 6. Запуск backend
 
 ```bash
-cd /home/denis/neuro-agent
+cd /~/neuro-agent
 source .venv/bin/activate
 bash scripts/start_backend.sh
 ```
@@ -137,7 +137,7 @@ http://127.0.0.1:8000/docs
 ## 7. Запуск frontend
 
 ```bash
-cd /home/denis/neuro-agent
+cd /~/neuro-agent
 source .venv/bin/activate
 bash scripts/start_frontend.sh
 ```
@@ -151,7 +151,7 @@ http://127.0.0.1:8501
 ## 8. Совместный запуск
 
 ```bash
-cd /home/denis/neuro-agent
+cd /~/neuro-agent
 bash scripts/check_env.sh
 bash scripts/start_all.sh
 ```
@@ -240,16 +240,16 @@ curl -X POST http://127.0.0.1:8000/generate \
 ## 12. Текущий рабочий набор команд
 
 ```bash
-cd /home/denis/neuro-agent
+cd /~/neuro-agent
 source .venv/bin/activate
 bash scripts/check_env.sh
-/home/denis/llama.cpp/build/bin/llama-server -m /home/denis/neuro-agent/models/qwen3-4b-q4_k_m.gguf --host 127.0.0.1 --port 8080 -c 2048 -ngl 0
+/~/llama.cpp/build/bin/llama-server -m /~/neuro-agent/models/qwen3-4b-q4_k_m.gguf --host 127.0.0.1 --port 8080 -c 2048 -ngl 0
 ```
 
 В другом терминале:
 
 ```bash
-cd /home/denis/neuro-agent
+cd /~/neuro-agent
 source .venv/bin/activate
 bash scripts/start_backend.sh
 ```
@@ -257,7 +257,7 @@ bash scripts/start_backend.sh
 В третьем терминале:
 
 ```bash
-cd /home/denis/neuro-agent
+cd /~/neuro-agent
 source .venv/bin/activate
 bash scripts/start_frontend.sh
 ```

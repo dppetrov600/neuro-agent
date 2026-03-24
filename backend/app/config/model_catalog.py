@@ -44,7 +44,7 @@ MODEL_CATALOG: Dict[str, ModelProfile] = {
         quantization="Q4_K_M",
         recommended_ram="6-8 GB RAM",
         default_max_tokens=384,
-        description="Low-memory fallback для слабых CPU/RAM-конфигураций.",
+        description="Low-memory для слабых CPU/RAM-конфигураций.",
         is_low_memory=True,
     ),
     "qwen2.5-3b-q5km": ModelProfile(

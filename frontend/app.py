@@ -92,19 +92,19 @@ with left:
         profile_options = {}
 
     with st.form("generation_form"):
-        topic = st.text_input("Тема", value="Разработка локального ИИ-агента для генерации текста")
+        topic = st.text_input("Тема", value="Научная статья о видах помидоров")
         genre = st.text_input("Жанр / тип текста", value="статья")
         prompt_template = st.text_input(
             "Шаблон промпта",
-            value="academic",
-            help="Можно указать стандартный шаблон вроде academic или написать собственную установку свободным текстом.",
+            value="Соблюдай академический стиль",
+            help="Напишите собственную установку свободным текстом.",
         )
         style = st.text_input("Стиль", value="структурированный и понятный")
         tone = st.text_input("Тон", value="деловой")
         audience = st.text_input("Целевая аудитория", value="студенты и преподаватели")
-        language = st.selectbox("Язык", ["ru", "en", "de"], index=0)
-        length = st.text_input("Объем", value="medium")
-        keywords = st.text_area("Ключевые слова", value="локальный ИИ, генерация текста, llama.cpp, FastAPI, Streamlit")
+        language = st.selectbox("Язык", ["ru", "en"], index=0)
+        length = st.text_input("Объем", value="1000 токенов")
+        keywords = st.text_area("Ключевые слова", value="помидор, красный, ягода, зеленый")
         constraints = st.text_area("Дополнительные ограничения", value="Не использовать разговорный стиль\nСохранять логичную структуру")
         output_format = st.selectbox(
             "Формат ответа",
@@ -117,8 +117,8 @@ with left:
         default_index = available_profiles.index(catalog_default) if catalog_default in available_profiles else 0
         model_profile = st.selectbox("Профиль модели", available_profiles, index=default_index)
         temperature = st.slider("Температура генерации", min_value=0.0, max_value=1.5, value=0.7, step=0.1)
-        top_p = st.slider("Параметр top-p", min_value=0.1, max_value=1.0, value=0.9, step=0.05)
-        max_tokens = st.slider("Максимум токенов", min_value=128, max_value=1024, value=512, step=64)
+        top_p = st.slider("Параметр top-p", min_value=0.1, max_value=1.0, value=0.95, step=0.05)
+        max_tokens = st.slider("Максимум токенов", min_value=128, max_value=3072, value=512, step=64)
         submitted = st.form_submit_button("Сгенерировать текст", use_container_width=True)
     st.markdown('</div>', unsafe_allow_html=True)
 

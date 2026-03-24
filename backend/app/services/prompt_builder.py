@@ -2,16 +2,6 @@ from textwrap import dedent
 
 from backend.app.schemas.generation import GenerationRequest, OutputFormat
 
-
-_TEMPLATE_INSTRUCTIONS = {
-    "neutral": "Пиши нейтрально, ясно и без лишней экспрессии.",
-    "academic": "Пиши академично: логичная структура, точные формулировки, терминологическая аккуратность.",
-    "marketing": "Пиши убедительно и практично, но без агрессивной рекламы и клише.",
-    "official": "Пиши официально, делово и нормативно, избегая разговорных оборотов.",
-    "creative": "Пиши выразительно и оригинально, сохраняя читаемость и целостность текста.",
-}
-
-
 class PromptBuilder:
     def build(self, request: GenerationRequest) -> str:
         system_prompt = self._build_system_prompt(request)
@@ -65,7 +55,4 @@ class PromptBuilder:
         ).strip()
 
     def _resolve_template_instruction(self, template_name: str) -> str:
-        template_key = template_name.strip().lower()
-        if template_key in _TEMPLATE_INSTRUCTIONS:
-            return _TEMPLATE_INSTRUCTIONS[template_key]
-        return f"Следуй этой пользовательской установке для текста: {template_name.strip()}."
+        return f"Следуй этой пользовательской установке для стиля и тона текста: {template_name.strip()}."
